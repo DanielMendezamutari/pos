@@ -252,12 +252,59 @@ async function iniciarBot() {
         }
 
         if (connection === 'close') {
-            const shouldReconnect = (lastDisconnect?.error)?.output?.statusCode !== DisconnectReason.loggedOut;
-            console.log('Conexión cerrada por:', lastDisconnect?.error?.message, 'Reconectando:', shouldReconnect);
+            const statusCode = (lastDisconnect?.error)?.output?.statusCode;
+            const errMsg = lastDisconnect?.error?.message || '';
+            const isConflict = errMsg.toLowerCase().includes('conflict');
+            const isLoggedOut = statusCode === DisconnectReason.loggedOut || statusCode === 401 || isConflict;
+            const shouldReconnect = !isLoggedOut;
+
+            console.log(`🔌 Conexión cerrada. Error: "${errMsg}", StatusCode: ${statusCode}. Reconectar: ${shouldReconnect}`);
+
+            if (intervalCola) {
+                clearInterval(intervalCola);
+                intervalCola = null;
+            }
+
             if (shouldReconnect) {
+                console.log('🔄 Reconectando en 3 segundos...');
                 setTimeout(iniciarBot, 3000);
             } else {
-                console.log('Sesión cerrada permanentemente. Borra la carpeta auth_info_baileys para volver a escanear.');
+                console.log('⚠️ Sesión cerrada o desvinculada por WhatsApp. Limpiando credenciales obsoletas para nuevo escaneo...');
+                try {
+                    if (fs.existsSync(AUTH_DIR)) {
+                        fs.rmSync(AUTH_DIR, { recursive: true, force: true });
+                    }
+                } catch (e) {
+                    console.error('Error eliminando AUTH_DIR:', e.message);
+                }
+
+                try {
+                    const resettingHtml = `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="refresh" content="5">
+    <title>Generando nuevo QR - Joker POS</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #fff; text-align: center; padding: 50px; }
+        .card { background: #1e293b; display: inline-block; padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #f59e0b; }
+        h1 { color: #fbbf24; margin-top: 0; }
+        p { color: #cbd5e1; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>⚠️ Sesión Desvinculada en WhatsApp</h1>
+        <p>Se detectó el cierre de sesión en tu teléfono. El bot está regenerando un nuevo código QR...</p>
+        <p style="color: #94a3b8; font-size: 14px;">🔄 Esta página se actualizará automáticamente en unos segundos.</p>
+    </div>
+</body>
+</html>`;
+                    fs.writeFileSync(QR_HTML_PATH, resettingHtml, 'utf8');
+                } catch (e) {}
+
+                console.log('🚀 Reiniciando bot para generar nuevo QR...');
+                setTimeout(iniciarBot, 2000);
             }
         } else if (connection === 'open') {
             console.log('\n🎉 ¡CONEXIÓN EXITOSA CON WHATSAPP!');
@@ -269,12 +316,15 @@ async function iniciarBot() {
 <html>
 <head>
     <meta charset="utf-8">
+    <meta http-equiv="refresh" content="20">
     <title>WhatsApp Conectado - Joker POS</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #064e3b; color: #fff; text-align: center; padding: 50px; }
-        .card { background: #065f46; display: inline-block; padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 1px solid #10b981; }
+        .card { background: #065f46; display: inline-block; padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 1px solid #10b981; max-width: 520px; }
         h1 { color: #34d399; margin-top: 0; }
-        p { color: #d1fae5; font-size: 16px; }
+        p { color: #d1fae5; font-size: 16px; line-height: 1.5; }
+        .btn-reset { margin-top: 25px; display: inline-block; background: #047857; color: #fff; border: 1px solid #34d399; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        .btn-reset:hover { background: #059669; }
     </style>
 </head>
 <body>
@@ -282,6 +332,10 @@ async function iniciarBot() {
         <h1>✅ ¡WhatsApp Vinculado con Éxito!</h1>
         <p>El bot de auditoría está conectado y monitoreando en segundo plano los 5 grupos de billar.</p>
         <p>Las fotos de planillas, sobres y arqueos se descargarán automáticamente a <code>pos/auditoria_fotos/</code>.</p>
+        <p style="color: #a7f3d0; font-size: 12px; margin-top: 15px;">🔄 Monitoreo en tiempo real (autorefresh cada 20s)</p>
+        <form method="POST" action="/api/sync_fotos_auditoria.php?token=JOKER_AUDITORIA_SYNC_KEY_2026_9xPqLz&accion=reset_sesion" onsubmit="return confirm('¿Deseas desvincular y generar un nuevo código QR?');">
+            <button type="submit" class="btn-reset">🔄 Forzar Nuevo Código QR / Desvincular</button>
+        </form>
     </div>
 </body>
 </html>`;

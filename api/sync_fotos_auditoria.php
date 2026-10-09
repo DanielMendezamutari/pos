@@ -199,6 +199,47 @@ if ($accion === 'actualizar_git') {
     exit;
 }
 
+if ($accion === 'reset_sesion') {
+    $repoDir = dirname(__DIR__);
+    $botDir = $repoDir . '/whatsapp_bot';
+    $authDir = $botDir . '/auth_info_baileys';
+    $qrPath = $botDir . '/qr.html';
+
+    // 1. Matar proceso zombie o activo
+    @exec("pkill -9 -f 'bot.js' 2>&1");
+
+    // 2. Limpiar sesión previa desvinculada
+    if (is_dir($authDir)) {
+        @exec("rm -rf " . escapeshellarg($authDir));
+    }
+
+    // 3. Escribir pantalla provisional
+    $esperaHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="3"><title>Iniciando Bot - Joker POS</title><style>body{background:#0f172a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:50px;}.card{background:#1e293b;display:inline-block;padding:35px;border-radius:16px;border:1px solid #38bdf8;}h2{color:#38bdf8;margin-top:0;}p{color:#cbd5e1;}</style></head><body><div class="card"><h2>🔄 Generando Nuevo Código QR...</h2><p>El bot se está iniciando en segundo plano.</p><p style="color:#94a3b8;font-size:13px;">La página se actualizará automáticamente con el QR para escanear en unos segundos...</p></div></body></html>';
+    @file_put_contents($qrPath, $esperaHtml);
+
+    // 4. Levantar bot limpio
+    $sh = $botDir . '/verificar_y_levantar.sh';
+    if (file_exists($sh)) {
+        @chmod($sh, 0755);
+        @exec("bash " . escapeshellarg($sh) . " >/dev/null 2>&1 &");
+    }
+
+    // Si la llamada proviene de un formulario de navegador normal, redirigir a qr.html
+    $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
+    if (strpos($accept, 'text/html') !== false && empty($_REQUEST['formato_json'])) {
+        header('Location: /whatsapp_bot/qr.html');
+        exit;
+    }
+
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'status' => 'success',
+        'mensaje' => 'Sesión previa eliminada y bot reiniciado. El nuevo QR se está generando en qr.html.',
+        'url_qr' => 'https://joker.ribersoft.com/whatsapp_bot/qr.html'
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($accion === 'guardar_gemini_key') {
     header('Content-Type: application/json; charset=utf-8');
     $k = $_POST['key'] ?? $_GET['key'] ?? '';
