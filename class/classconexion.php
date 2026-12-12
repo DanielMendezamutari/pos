@@ -1,40 +1,34 @@
 <?php
 include("timezones_class.php");
-class Db{
-		
-	private $dbHost     = "localhost";
-    private $dbUsername = "root";
-    private $dbPassword = "";
-    private $dbName     = "pos";
-	protected $p; 
-	protected $dbh; 
-	
-    public function __construct(){
-        if(!isset($this->dbh)){
-            // Connect to the database
-            try{
-	
-	            date_default_timezone_set('America/Caracas');
-                setlocale(LC_ALL,"es_VE.UTF-8","es_VE","esp");
-	
-                $conn = new PDO("mysql:host=".$this->dbHost.";dbname=".$this->dbName, $this->dbUsername, $this->dbPassword,
-				array(PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8"));
-                $conn->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
-                $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-                //$conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_OBJ);
-                $this->dbh = $conn;
-            }catch(PDOException $e){
-                die("Failed to connect with MySQL: " . $e->getMessage());
-            }
+require_once __DIR__ . '/../config/env.php';
+require_once __DIR__ . '/../config/errores.php';
+
+pos_error_instalar();
+
+class Db
+{
+    protected $p;
+    protected $dbh;
+
+    public function __construct()
+    {
+        if (!isset($this->dbh)) {
+            date_default_timezone_set(pos_env('APP_TZ', 'America/La_Paz'));
+            setlocale(LC_ALL, "es_VE.UTF-8", "es_VE", "esp");
+
+            $dsn = 'mysql:host=' . pos_env('DB_HOST')
+                . ';port=' . pos_env('DB_PORT', '3306')
+                . ';dbname=' . pos_env('DB_NAME') . ';charset=utf8';
+            $this->dbh = new PDO($dsn, pos_env('DB_USER'), pos_env('DB_PASS', ''), [
+                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8",
+                PDO::ATTR_EMULATE_PREPARES => false,
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            ]);
         }
     }
-	
-		public function SetNames()
-	{
-		return $this->dbh->query("SET NAMES 'utf8'");
-	}
 
-###### FIN DE CLASE #####	
-
-}	
-?>
+    public function SetNames()
+    {
+        return $this->dbh->query("SET NAMES 'utf8'");
+    }
+}
