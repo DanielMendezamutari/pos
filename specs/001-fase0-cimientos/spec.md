@@ -1,6 +1,6 @@
 # Spec 001 · Fase 0: cimientos (config por entorno, errores amigables, pruebas)
 
-Estado: **En curso** · Rama: `chore/fase-0-cimientos` · Fecha: 2026-12-11
+Estado: **Implementada en local 2026-12-12** (23 pruebas, QA navegador 8/8; sin desplegar) · Rama: `chore/fase-0-cimientos` · Fecha: 2026-12-11
 
 ## Contexto
 

@@ -5,7 +5,7 @@ inventario, caja), instalado en local y sincronizado con la nube para compras y 
 
 | Fase | Spec | Qué | Estado |
 |---|---|---|---|
-| 0 | `specs/001-fase0-cimientos` | Docs SDD, `.env` por entorno, PHPUnit, errores amigables, BD local copia de prod | En curso |
+| 0 | `specs/001-fase0-cimientos` | Docs SDD, `.env` por entorno, PHPUnit, errores amigables, BD local copia de prod | Hecha en local (sin desplegar) |
 | 1 | `specs/002-auditoria-rendimiento` | Arreglar error 2006 del Inventario Inicial: índices + consulta por lote + prueba de caracterización | Pendiente |
 | 2 | `specs/003-mesas-luces` | Mesas, sesiones de tiempo, tarifas, abrir/cerrar mesa = luz on/off (drivers Sonoff R3/MiniR3/Shelly), cobro tiempo + consumo | Pendiente |
 | 3 | `specs/004-servidor-local-sync` | Mini PC por cable en el local; mesas/luces/ventas funcionan sin internet; cola que sube ventas y cierres a la nube | Pendiente |

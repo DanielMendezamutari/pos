@@ -1,18 +1,21 @@
 # Continuidad · Spec 001
 
-Estado: **PARCIAL** (2026-12-11) — código y pruebas unit/seguridad en verde; falta QA con BD y navegador.
+Estado: **TERMINADO en local** (2026-12-12) — falta desplegar (decisión del dueño).
 
-## Hecho
-- Docs SDD: `AGENTS.md`, `CLAUDE.md`, `docs/`.
-- PHPUnit 9.6. Commits: `e05aa4c` (pruebas rojo), `22b6012` (pruebas RF-08), `dca174d` (implementación Codex).
-- Pruebas: unit + seguridad **20/20, 95 aserciones**.
-- QA paso 1 encontró 4 fallas (LOG_DIR vacío/relativo, hora UTC, HTTP 500 en modales AJAX); corregidas en `paso-1-correcciones.md`, verificadas a mano.
-- `.env`, `.env.testing` (BD `pos_joker`) y `.env.produccion` en local (600, gitignored).
-- Copia de producción: `~/pos-backups/prod-20261211-2256.sql.gz`.
+## Evidencia
+| Qué | Resultado |
+|---|---|
+| PHPUnit (unit + seguridad + db) | 23/23, 102 aserciones |
+| QA navegador (`qa001.js`, Apache XAMPP en :8088) | 8/8 |
+| `.htaccess`: `.env`, `.env.example`, `docs/`, `logs/`, `tests/`, `composer.json`, `AGENTS.md` | 403 |
+| Fallas QA paso 1 corregidas | 4/4 |
 
-## Pendiente (BLOQUEADO: MySQL local apagado, requiere clave macOS del dueño)
-1. `CREATE DATABASE pos_joker` + importar copia.
-2. `vendor/bin/phpunit --testsuite db`.
-3. Navegador: login, POS, modal Inventario Inicial; forzar error (MySQL detenido) y ver mensaje con código en el modal.
-4. Dueño: forma de despliegue, versión PHP de producción, usuario MySQL solo lectura, borrar `video_tutorial_cajera/backup/classconexion.produccion.php`.
-5. Después: spec 002 (rendimiento auditoría).
+## Ambiente local
+- BD `pos_joker` = copia de producción (dump 2026-12-11 22:56). Import: `sed 's/utf8mb3/utf8/g'` porque local es MariaDB 10.4.
+- Cuenta QA local: `QACAJERO` / `QA2026`, cajera sucursal 6 (solo existe en `pos_joker` local).
+- El puerto 80 lo usa Herd (nginx). Para QA se usa el Apache de XAMPP como usuario en `127.0.0.1:8088` con config en el scratchpad (necesita `<FilesMatch \.php$> SetHandler application/x-httpd-php`).
+
+## Pendiente
+- Dueño: forma de despliegue, versión PHP de producción, usuario MySQL solo lectura, borrar `video_tutorial_cajera/backup/classconexion.produccion.php`.
+- Desplegar siguiendo "Nota de despliegue" de `spec.md` (crear `.env` en el servidor ANTES de subir código).
+- Siguiente: spec 002 (medir en producción primero; ver hallazgo actualizado).
