@@ -1,0 +1,18 @@
+{
+    "name": "ribersoft/pos-joker",
+    "description": "POS Joker (billar). Composer solo para pruebas: produccion no usa vendor/.",
+    "type": "project",
+    "require": {},
+    "require-dev": {
+        "phpunit/phpunit": "^9.6"
+    },
+    "config": {
+        "platform-check": false,
+        "platform": {
+            "php": "8.2.0"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}
