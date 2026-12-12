@@ -51,12 +51,18 @@ Estado: **En curso** · Rama: `chore/fase-0-cimientos` · Fecha: 2026-12-11
 - **RF-06** `.htaccess`: deniega acceso web a `.env*`, `logs/`, `tests/`, `specs/`, `docs/`, `vendor/`, `composer.*`, `phpunit.xml`, `AGENTS.md`, `CLAUDE.md`. Sin romper las reglas existentes.
 - **RF-07** `.gitignore`: `.env`, `.env.*` excepto `.env.example`; `logs/`; `vendor/`; `.phpunit.cache/`.
 
+- **RF-08** (QA paso 1) `config/errores.php`
+  - `pos_error_dir_log(?string $valor, string $raiz): string` — vacío/null → `{raiz}/logs`; relativo → `{raiz}/{valor}`; absoluto (empieza con `/` o `X:\`) → tal cual. Sin `/` final.
+  - `pos_error_estado_http(array $server): int` — `200` si `HTTP_X_REQUESTED_WITH` es `XMLHttpRequest` (sin importar mayúsculas), si no `500`.
+  - `pos_error_instalar()` fija `date_default_timezone_set(pos_env('APP_TZ', 'America/La_Paz'))` (la hora del log debe ser de Bolivia aunque falle antes de conectar), usa `pos_error_dir_log` y `pos_error_estado_http($_SERVER)`.
+
 ## Decisiones
 
 - **D1** Parser `.env` propio, sin `vlucas/phpdotenv`: producción no usa Composer; no queremos `vendor/` en el hosting.
 - **D2** `America/La_Paz` en vez de `America/Caracas`: ambas UTC-4 sin horario de verano, no cambia ningún dato guardado.
 - **D3** PHP 7.4+ compatible: la versión de producción no está confirmada.
 - **D4** Logs en `logs/` dentro del proyecto pero bloqueados por `.htaccess` (cPanel no da carpeta fuera de webroot de forma estándar). `LOG_DIR` permite moverlos.
+- **D6** AJAX responde 200 con el mensaje amigable: los modales actuales (ej. `assets/script/jsconteo_inicial.js`) solo insertan la respuesta en `success`; con 500 la cajera vería "Error al conectar con el servidor." sin código. Antes el error crudo llegaba con 200.
 - **D5** Composer solo `require-dev` (PHPUnit 9.6, compatible con PHP 7.3–8.x).
 
 ## Fuera de alcance

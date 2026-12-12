@@ -89,4 +89,33 @@ final class ErroresTest extends TestCase
         unlink($ruta);
         rmdir($dir);
     }
+
+    /** RF-08 */
+    public function test_dir_log_vacio_relativo_y_absoluto(): void
+    {
+        $this->assertSame('/raiz/logs', pos_error_dir_log(null, '/raiz'));
+        $this->assertSame('/raiz/logs', pos_error_dir_log('', '/raiz'));
+        $this->assertSame('/raiz/logs', pos_error_dir_log('logs', '/raiz'));
+        $this->assertSame('/raiz/var/log', pos_error_dir_log('var/log/', '/raiz'));
+        $this->assertSame('/home/x/logs', pos_error_dir_log('/home/x/logs/', '/raiz'));
+        $this->assertSame('C:\\pos\\logs', pos_error_dir_log('C:\\pos\\logs', '/raiz'));
+    }
+
+    /** RF-08 · D6 */
+    public function test_estado_http_200_en_ajax_500_en_pagina(): void
+    {
+        $this->assertSame(200, pos_error_estado_http(['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']));
+        $this->assertSame(200, pos_error_estado_http(['HTTP_X_REQUESTED_WITH' => 'xmlhttprequest']));
+        $this->assertSame(500, pos_error_estado_http([]));
+        $this->assertSame(500, pos_error_estado_http(['HTTP_X_REQUESTED_WITH' => 'otra']));
+    }
+
+    /** RF-08 */
+    public function test_instalar_fija_zona_bolivia(): void
+    {
+        date_default_timezone_set('UTC');
+        pos_error_instalar();
+        restore_exception_handler();
+        $this->assertSame('America/La_Paz', date_default_timezone_get());
+    }
 }
