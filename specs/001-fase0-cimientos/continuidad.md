@@ -1,17 +1,18 @@
 # Continuidad · Spec 001
 
-Estado: **PARCIAL** (2026-12-11)
+Estado: **PARCIAL** (2026-12-11) — código y pruebas unit/seguridad en verde; falta QA con BD y navegador.
 
 ## Hecho
-- Docs SDD: `AGENTS.md`, `CLAUDE.md`, `docs/` (arquitectura, entornos, hallazgo 2006, luces billar, roadmap, flujo).
-- PHPUnit 9.6 (`composer.json`, plataforma PHP 8.2). Pruebas en rojo: commit `e05aa4c`.
-- `.env`, `.env.testing` (BD local `pos_joker`) y `.env.produccion` creados en local (permisos 600, fuera de git).
+- Docs SDD: `AGENTS.md`, `CLAUDE.md`, `docs/`.
+- PHPUnit 9.6. Commits: `e05aa4c` (pruebas rojo), `22b6012` (pruebas RF-08), `dca174d` (implementación Codex).
+- Pruebas: unit + seguridad **20/20, 95 aserciones**.
+- QA paso 1 encontró 4 fallas (LOG_DIR vacío/relativo, hora UTC, HTTP 500 en modales AJAX); corregidas en `paso-1-correcciones.md`, verificadas a mano.
+- `.env`, `.env.testing` (BD `pos_joker`) y `.env.produccion` en local (600, gitignored).
 - Copia de producción: `~/pos-backups/prod-20261211-2256.sql.gz`.
-- Encargo `codex/paso-1.md` lanzado.
 
-## Pendiente
-- QA del paso 1 de Codex.
-- Encender MySQL de XAMPP (requiere clave de macOS), crear `pos_joker`, importar copia, correr `--testsuite db`.
-- QA en navegador: login + POS + modal de Inventario Inicial en local.
-- Dueño: forma de despliegue, versión PHP de producción, usuario MySQL solo lectura.
-- Borrar `video_tutorial_cajera/backup/classconexion.produccion.php` cuando el dueño confirme (credenciales en texto plano).
+## Pendiente (BLOQUEADO: MySQL local apagado, requiere clave macOS del dueño)
+1. `CREATE DATABASE pos_joker` + importar copia.
+2. `vendor/bin/phpunit --testsuite db`.
+3. Navegador: login, POS, modal Inventario Inicial; forzar error (MySQL detenido) y ver mensaje con código en el modal.
+4. Dueño: forma de despliegue, versión PHP de producción, usuario MySQL solo lectura, borrar `video_tutorial_cajera/backup/classconexion.produccion.php`.
+5. Después: spec 002 (rendimiento auditoría).
