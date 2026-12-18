@@ -34,11 +34,18 @@ La excepción no se atrapa y se muestra cruda a la cajera, con rutas del servido
 - Prueba de caracterización: mismos números antes y después, sobre copia local de producción.
 - Mensaje amigable (spec 001 ya lo cubre de forma global).
 
-## Dato nuevo (2026-12-12, QA spec 001)
+## Medición (2026-12-12, corrige una conclusión previa)
 
-Con la copia de producción en local (MariaDB 10.4, sin límites de CloudLinux) el modal de la
-sucursal 6 carga **87 productos en 0,8 s**. La consulta es ineficiente pero no lenta con estos
-volúmenes. Por lo tanto el 2006 en producción depende sobre todo de los **límites del hosting
-y la concurrencia** (varias cajas abriendo el modal, el bot de WhatsApp, reportes) más que del
-tamaño de datos. La spec 002 debe **medir en producción** (tiempo real, `SHOW PROCESSLIST`,
-uso de LVE en cPanel → *Resource Usage*) antes de decidir; los índices igual reducen la carga.
+Copia de producción en local (MariaDB 10.4), `ConsultarProductosParaAuditoria(suc, '2026-12-11 00:00:00', '2026-12-11 23:59:59')`:
+
+| Sucursal | Productos | Tiempo |
+|---|---|---|
+| 1 | 72 | 3,1 s |
+| 2 | 85 | 7,7 s |
+| 3 | 74 | 7,2 s |
+| 4 | 69 | 1,5 s |
+| 6 (Luján, la del error) | 87 | **> 25 s (cortada)** |
+
+Una medición anterior (0,8 s) se hizo con un día **sin ventas**: era engañosa. Conclusión: **la consulta
+es la causa principal**; el tiempo crece con las ventas del día y por eso falla en el turno tarde.
+Los límites de CloudLinux solo la cortan antes.

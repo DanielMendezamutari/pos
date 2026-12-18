@@ -2,7 +2,7 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule (^|/)(\.env[^/]*|composer\.[^/]*|phpunit\.xml|AGENTS\.md|CLAUDE\.md)(/|$) - [F,L,NC]
-    RewriteRule (^|/)(logs|tests|specs|docs|vendor)(/|$) - [F,L,NC]
+    RewriteRule (^|/)(logs|tests|specs|docs|vendor|despliegue)(/|$) - [F,L,NC]
 </IfModule>
 
 <FilesMatch "(?i)^(\.env.*|composer\..*|phpunit\.xml|AGENTS\.md|CLAUDE\.md)$">
