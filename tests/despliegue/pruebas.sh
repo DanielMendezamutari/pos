@@ -370,6 +370,79 @@ clave_no_en_argumentos() {
   ! grep -nE '(mysql|mariadb)[^|;]*(--password|-p[^ ]*\$)' "$SCRIPTS"/*.sh
 }
 
+# ---------- c13: hosting sin /dev/fd (CloudLinux/CageFS) ----------
+# En producción `< <(...)` falló con "/dev/fd/62: No such file or directory" y la lista de
+# editados quedó vacía en silencio. En macOS /dev/fd existe, así que se cubre con:
+#   - una prueba estática (ningún script usa sustitución de procesos);
+#   - un git falso que falla al listar editados: el script debe detenerse, no seguir con lista vacía.
+
+GIT_REAL="$(command -v git)"
+
+# Como correr(), pero con un PATH adelante (git falso) y un TMPDIR propio para ver los temporales.
+correr_qa() { # $1 script, $2 teclado, $3 carpeta extra del PATH (opcional)
+  local entrada="${2:-}" extra="${3:-}"
+  mkdir -p "$TMP/tmpqa"
+  SALIDA="$(printf '%s\n' "$entrada" | env -i PATH="${extra:+$extra:}$PATH" HOME="$TMP/home" TERM=dumb TMPDIR="$TMP/tmpqa" \
+    POS_DOCROOT="$SITIO" POS_URL="$URL" POS_PHP="$PHP_BIN" POS_DB_PORT="$DB_PORT" \
+    bash "$SCRIPTS/$1" 2>&1)"
+  CODIGO=$?
+}
+
+git_que_falla_al_listar() { # crea $TMP/gitfalso/git: falla solo en `diff --name-only`
+  mkdir -p "$TMP/gitfalso"
+  cat > "$TMP/gitfalso/git" <<SH
+#!/bin/bash
+for a in "\$@"; do [ "\$a" = "--name-only" ] && { echo "fatal: simulado" >&2; exit 1; }; done
+exec "$GIT_REAL" "\$@"
+SH
+  chmod +x "$TMP/gitfalso/git"
+}
+
+sin_temporales() { [ -z "$(ls -A "$TMP/tmpqa" 2>/dev/null)" ]; }
+
+sin_sustitucion_de_procesos() {
+  ! grep -nE '<\(|>\(' "$SCRIPTS"/*.sh
+}
+
+c13() {
+  afirmar "ningún script usa <(...) ni >(...) (no hay /dev/fd en el hosting)" sin_sustitucion_de_procesos
+}
+
+c13b_actualizar_listar_falla() {
+  preparar 2; crear_env_ok; git_que_falla_al_listar
+  local antes; antes="$(foto_sitio)"; local h; h="$(cabeza)"
+  correr_qa 2-actualizar.sh "SI" "$TMP/gitfalso"
+  afirmar "termina con error" test "$CODIGO" -ne 0
+  afirmar "dice que no pudo listar los editados" contiene "No se pudo listar los archivos editados"
+  afirmar "no dice que no hay editados" no_contiene "No hay archivos editados a mano"
+  afirmar "se detiene antes de pedir SI" no_contiene "Escriba SI"
+  afirmar "no crea respaldo" test ! -e "$TMP/home/pos-respaldos/ultimo"
+  afirmar "no mueve el commit" iguales "$h" "$(cabeza)"
+  afirmar "no cambia archivos" iguales "$antes" "$(foto_sitio)"
+  afirmar "no deja temporales" sin_temporales
+}
+
+c13c_volver_listar_falla() {
+  preparar 3; crear_env_ok
+  correr 2-actualizar.sh "SI"
+  local h; h="$(cabeza)"; git_que_falla_al_listar
+  correr_qa 3-volver-atras.sh "SI" "$TMP/gitfalso"
+  afirmar "termina con error" test "$CODIGO" -ne 0
+  afirmar "dice que no pudo listar los editados" contiene "No se pudo listar los archivos editados"
+  afirmar "se detiene antes de pedir SI" no_contiene "Escriba SI"
+  afirmar "no mueve el commit" iguales "$h" "$(cabeza)"
+  afirmar "el despliegue sigue disponible para deshacer" test -f "$TMP/home/pos-respaldos/ultimo"
+  afirmar "no deja temporales" sin_temporales
+}
+
+c13d_temporales_se_borran() {
+  preparar 2; crear_env_ok
+  correr_qa 2-actualizar.sh "SI"
+  afirmar "termina con código 0" iguales "$CODIGO" 0
+  afirmar "respalda la conexión editada (.tar.gz)" sh -c "tar -tzf '$TMP/home/pos-respaldos'/*/editados.tar.gz | grep -qx class/classconexion.php"
+  afirmar "no deja temporales" sin_temporales
+}
+
 # ---------- ejecución ----------
 
 echo "Pruebas de despliegue (scripts en $SCRIPTS)"
@@ -393,6 +466,10 @@ prueba "c11 volver atrás: commit + conexión editada" c11
 prueba "c11b volver atrás: cancelar" c11b_cancelar
 prueba "c11c volver atrás: sin despliegue guardado" c11c_sin_despliegue
 prueba "c12 seguridad: htaccess, archivos, sin clave en argumentos" c12
+prueba "c13 hosting sin /dev/fd: sin sustitución de procesos" c13
+prueba "c13b actualizar: si listar editados falla, se detiene" c13b_actualizar_listar_falla
+prueba "c13c volver atrás: si listar editados falla, se detiene" c13c_volver_listar_falla
+prueba "c13d actualizar: no deja temporales" c13d_temporales_se_borran
 
 echo
 echo "Resultado: $PASARON pasaron, $FALLARON fallaron"

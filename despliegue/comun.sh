@@ -15,6 +15,21 @@ ok()     { printf '  \033[32m✓\033[0m %s\n' "$1"; }
 aviso()  { printf '  \033[33m!\033[0m %s\n' "$1"; }
 falla()  { printf '  \033[31m✗ %s\033[0m\n' "$1" >&2; exit 1; }
 
+listar_editados() {
+  local archivo
+  # El trap necesita la ruta global si el script termina por un error.
+  temporal_editados="$(mktemp)" || falla "No se pudo crear el temporal: no se cambió nada."
+  trap 'rm -f -- "$temporal_editados"' EXIT
+  git -C "$POS_DOCROOT" diff --name-only -z HEAD > "$temporal_editados" || \
+    falla "No se pudo listar los archivos editados: no se cambió nada."
+  editados=()
+  while IFS= read -r -d '' archivo; do
+    editados+=("$archivo")
+  done < "$temporal_editados"
+  rm -f -- "$temporal_editados"
+  trap - EXIT
+}
+
 confirmar() {
   local respuesta
   printf '\n¿Continuar? Escriba SI (en mayúsculas): '

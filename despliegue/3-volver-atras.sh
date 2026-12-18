@@ -17,11 +17,9 @@ IFS= read -r anterior < "$respaldo/commit-anterior" || true
 git -C "$POS_DOCROOT" cat-file -e "$anterior^{commit}" 2>/dev/null || \
   falla "El commit del respaldo no existe en el sitio."
 printf '  Se volverá al commit %s.\n' "$anterior"
+listar_editados
 confirmar
 
-editados=()
-while IFS= read -r -d '' archivo; do editados+=("$archivo"); done \
-  < <(git -C "$POS_DOCROOT" diff --name-only -z HEAD)
 existentes=()
 for archivo in ${editados[@]+"${editados[@]}"}; do
   [ ! -e "$POS_DOCROOT/$archivo" ] || existentes+=("$archivo")
