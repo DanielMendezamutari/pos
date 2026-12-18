@@ -1,3 +1,14 @@
+# Proteger configuración, logs y archivos de desarrollo.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)(\.env[^/]*|composer\.[^/]*|phpunit\.xml|AGENTS\.md|CLAUDE\.md)(/|$) - [F,L,NC]
+    RewriteRule (^|/)(logs|tests|specs|docs|vendor|despliegue)(/|$) - [F,L,NC]
+</IfModule>
+
+<FilesMatch "(?i)^(\.env.*|composer\..*|phpunit\.xml|AGENTS\.md|CLAUDE\.md)$">
+    Require all denied
+</FilesMatch>
+
 RewriteOptions inherit
 
 <IfModule mod_rewrite.c>

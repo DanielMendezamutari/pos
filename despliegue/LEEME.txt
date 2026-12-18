@@ -1,0 +1,39 @@
+DESPLIEGUE DEL POS JOKER · Terminal de cPanel
+=============================================
+
+Estos scripts trabajan sobre ~/joker.ribersoft.com, pero se ejecutan desde
+~/pos-despliegue, fuera del sitio. No ejecute el script desde la copia del sitio.
+
+Para traer o actualizar los scripts sin tocar los archivos del sitio:
+
+  cd ~/joker.ribersoft.com && git fetch origin main
+  rm -rf ~/pos-despliegue && mkdir ~/pos-despliegue && git archive origin/main despliegue | tar x -C ~/pos-despliegue --strip-components=1
+  bash ~/pos-despliegue/0-revisar.sh
+
+Repita las dos primeras líneas antes de cada despliegue. El fetch solo actualiza
+la información de git; no publica cambios en la web.
+
+Orden para la spec 001:
+
+  0. bash ~/pos-despliegue/0-revisar.sh
+     Muestra el estado, los cambios nuevos, el .env, PHP y la respuesta del sitio.
+
+  1. bash ~/pos-despliegue/1-env.sh
+     Crea el .env con las credenciales actuales y permisos 600. Comprueba la
+     conexión y que la web no permita descargarlo. Si ya existe, no lo cambia.
+
+  2. bash ~/pos-despliegue/2-actualizar.sh
+     Guarda el commit y los archivos editados a mano. Luego avanza la rama y
+     comprueba que el sitio responda HTTP 200.
+
+Después, pruebe el inicio de sesión y abra el POS en el navegador. Compruebe
+también que https://joker.ribersoft.com/.env responde 403 o 404.
+
+Si el sitio falla después de actualizar:
+
+  3. bash ~/pos-despliegue/3-volver-atras.sh
+     Vuelve al commit anterior, restaura los archivos editados a mano y prueba
+     de nuevo la respuesta del sitio.
+
+Cada paso que cambia archivos pide escribir SI en mayúsculas. Si cancela, no
+hace cambios. Los respaldos quedan en ~/pos-respaldos.

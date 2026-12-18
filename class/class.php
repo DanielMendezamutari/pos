@@ -21,9 +21,7 @@ require("PHPMailer/SMTP.php");
 require("PHPMailer/Exception.php");
 
 // Motrar todos los errores de PHP
-error_reporting(E_ALL);//muestro errores
 //error_reporting(0);//desactivo errores
-ini_set('display_errors', '1');
 
 //evita el error Fatal error: Allowed memory size of X bytes exhausted (tried to allocate Y bytes)...
 ini_set('memory_limit', '-1'); 

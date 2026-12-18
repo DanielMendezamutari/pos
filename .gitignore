@@ -1,4 +1,10 @@
 # Entorno y archivos temporales
+.env
+.env.*
+!.env.example
+logs/
+vendor/
+.phpunit.cache/
 scratch/
 gemini_key.txt
 *.bak
