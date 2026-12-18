@@ -5,11 +5,12 @@ inventario, caja), instalado en local y sincronizado con la nube para compras y 
 
 | Fase | Spec | Qué | Estado |
 |---|---|---|---|
-| 0 | `specs/001-fase0-cimientos` | Docs SDD, `.env` por entorno, PHPUnit, errores amigables, BD local copia de prod | Hecha en local (sin desplegar) |
-| 1 | `specs/002-auditoria-rendimiento` | Arreglar error 2006 del Inventario Inicial: índices + consulta por lote + prueba de caracterización | Pendiente |
-| 2 | `specs/003-mesas-luces` | Mesas, sesiones de tiempo, tarifas, abrir/cerrar mesa = luz on/off (drivers Sonoff R3/MiniR3/Shelly), cobro tiempo + consumo | Pendiente |
-| 3 | `specs/004-servidor-local-sync` | Mini PC por cable en el local; mesas/luces/ventas funcionan sin internet; cola que sube ventas y cierres a la nube | Pendiente |
-| 4 | `specs/005-ux-cajera` | Medir pasos por tarea (venta, cierre, conteo) y simplificar | Pendiente |
+| 0 | `specs/001-fase0-cimientos` | Docs SDD, `.env` por entorno, PHPUnit, errores amigables, BD local copia de prod | En producción (2026-12-17) |
+| 1 | `specs/002-conteo-inicial` | Conteo inicial: modal rápido, turno noche, auditoría por lotes, conteo rápido, recuento | Paso 1 listo en local |
+| 1b | `specs/003-cuentas-personal` | "Salió sin venta" en el conteo y cuenta del personal a precio de venta | Pendiente |
+| 2 | `specs/004-mesas-luces` | Mesas, sesiones de tiempo, tarifas, abrir/cerrar mesa = luz on/off (drivers Sonoff R3/MiniR3/Shelly), cobro tiempo + consumo | Pendiente |
+| 3 | `specs/005-servidor-local-sync` | Mini PC por cable en el local; mesas/luces/ventas funcionan sin internet; cola que sube ventas y cierres a la nube | Pendiente |
+| 4 | `specs/006-ux-cajera` | Medir pasos por tarea (venta, cierre, conteo) y simplificar | Pendiente |
 | Continuo | — | Sacar módulos de `class/class.php` con pruebas cada vez que se tocan | — |
 
 ## Decisiones de rumbo

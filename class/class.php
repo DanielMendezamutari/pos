@@ -5,6 +5,7 @@ ini_set('session.cookie_lifetime', 28800);
 session_set_cookie_params(28800);
 session_start();
 require_once("classconexion.php");
+require_once __DIR__ . "/class.conteo_inicial.php";
 include_once('funciones_basicas.php');
 
 use PHPMailer\PHPMailer\PHPMailer;
@@ -39226,41 +39227,10 @@ public function RegistrarConteoInicialCajero()
 	$codcaja = !empty($_POST["codcaja"]) ? (int)$_POST["codcaja"] : 0;
 	$turno = !empty($_POST["turno"]) ? limpiar($_POST["turno"]) : "TURNO TARDE";
 
-	// Validar si ya existe un inventario inicial registrado:
-	// 1) Para este mismo arqueo específico
-	// 2) O para esta misma sucursal, fecha de hoy y mismo turno / caja
-	$conteoExistente = null;
-
-	if ($codarqueo > 0) {
-		$sqlCheck = "SELECT idconteo, fechaconteo, turno, codarqueo FROM conteo_inicial_diario 
-			WHERE codarqueo = ? 
-			ORDER BY idconteo DESC LIMIT 1";
-		$stmtCheck = $this->dbh->prepare($sqlCheck);
-		$stmtCheck->execute(array($codarqueo));
-		$conteoExistente = $stmtCheck->fetch(PDO::FETCH_ASSOC);
-	}
-
-	if (!$conteoExistente && (!empty($turno) || $codcaja > 0)) {
-		$sqlCheckTurno = "SELECT idconteo, fechaconteo, turno, codarqueo FROM conteo_inicial_diario 
-			WHERE codsucursal = ? 
-			AND DATE(fechaconteo) = CURDATE() 
-			AND (
-				(? != '' AND turno = ?) 
-				OR (? > 0 AND codcaja = ?)
-			)
-			ORDER BY idconteo DESC LIMIT 1";
-		$stmtCheckTurno = $this->dbh->prepare($sqlCheckTurno);
-		$stmtCheckTurno->execute(array($codsucursal, $turno, $turno, $codcaja, $codcaja));
-		$conteoExistente = $stmtCheckTurno->fetch(PDO::FETCH_ASSOC);
-
-		// Si ya existía un conteo previo hoy para este turno sin arqueo y ahora tenemos arqueo, lo vinculamos
-		if ($conteoExistente && $codarqueo > 0 && (empty($conteoExistente['codarqueo']) || (int)$conteoExistente['codarqueo'] === 0)) {
-			$sqlUpd = "UPDATE conteo_inicial_diario SET codarqueo = ?, codcaja = ? WHERE idconteo = ?";
-			$stmtUpd = $this->dbh->prepare($sqlUpd);
-			$stmtUpd->execute(array($codarqueo, ($codcaja > 0 ? $codcaja : null), $conteoExistente['idconteo']));
-			$conteoExistente['codarqueo'] = $codarqueo;
-		}
-	}
+	$servicioConteo = new ConteoInicialService($this->dbh);
+	$conteoExistente = $servicioConteo->buscarConteoDelTurno(
+		$codsucursal, $codarqueo, $turno, $codcaja, new DateTimeImmutable('now')
+	);
 
 	if ($conteoExistente) {
 		echo json_encode(array(

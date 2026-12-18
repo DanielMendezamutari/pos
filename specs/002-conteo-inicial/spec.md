@@ -1,6 +1,6 @@
 # Spec 002 · Conteo inicial: rápido, por turno y con recuento
 
-Estado: **En curso — paso 1** · Rama: `feat/002-auditoria-rapida` · Fecha: 2026-12-17
+Estado: **Paso 1 implementado en local 2026-12-17** (PHPUnit 50/50, QA navegador 8/8) · Rama: `feat/002-conteo-inicial` · Fecha: 2026-12-17
 Hallazgo de origen: `docs/hallazgos/2026-12-11-error-2006-auditoria.md`.
 
 ## Contexto (verificado)

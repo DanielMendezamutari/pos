@@ -1,6 +1,7 @@
 <?php
 require_once("class/class.php");
 require_once("class/class.conteo_ajustes.php");
+require_once("class/class.conteo_inicial.php");
 ?>
 
 <?php
@@ -12579,9 +12580,12 @@ if (isset($_GET['CargaModalConteoInicial'])) {
 		}
 	}
 
+	$servicioConteo = new ConteoInicialService();
 	// Si no vino idconteo pero tenemos codarqueo o codsucursal, verificamos si ya contó este turno
 	if ($idconteo == 0 && ($codarqueo > 0 || $codsucursal > 0)) {
-		$conteoHoy = $login->VerificarConteoInicialHoy($codsucursal, null, $codarqueo, $turno);
+		$conteoHoy = $servicioConteo->buscarConteoDelTurno(
+			$codsucursal, $codarqueo, $turno, $codcaja, new DateTimeImmutable('now')
+		);
 		if ($conteoHoy && !empty($conteoHoy['idconteo'])) {
 			$idconteo = (int)$conteoHoy['idconteo'];
 		}
@@ -12852,7 +12856,7 @@ if (isset($_GET['CargaModalConteoInicial'])) {
 	}
 
 	// Si no está registrado, mostramos el formulario de captura rápida (MODO CONTEO A CIEGAS)
-	$productos = $login->ConsultarProductosParaAuditoria($codsucursal, date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59'));
+	$productos = $servicioConteo->productosParaConteo($codsucursal);
 ?>
 	<form id="form_conteo_inicial_cajero" onsubmit="return false;">
 		<input type="hidden" name="codsucursal" value="<?php echo encrypt($codsucursal); ?>">
