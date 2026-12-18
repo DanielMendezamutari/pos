@@ -19,9 +19,7 @@ fi
 titulo "Commits que entran"
 git -C "$POS_DOCROOT" log --oneline "HEAD..$destino"
 
-editados=()
-while IFS= read -r -d '' archivo; do editados+=("$archivo"); done \
-  < <(git -C "$POS_DOCROOT" diff --name-only -z HEAD)
+listar_editados
 titulo "Archivos editados a mano que se reemplazarán (con respaldo)"
 if [ "${#editados[@]}" -eq 0 ]; then
   ok "No hay archivos editados a mano."
